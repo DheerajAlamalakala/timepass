@@ -434,34 +434,144 @@ END PKG_EMP_OPS;
 /
 
 -- 3b. Package Body
-CREATE OR REPLACE PACKAGE BODY PKG_EMP_OPS AS
-  PROCEDURE add_emp(
-    p_id EMPLOYEES.EMPLOYEE_ID%TYPE,
-    p_name EMPLOYEES.FIRST_NAME%TYPE,
-    p_email EMPLOYEES.EMAIL%TYPE,
-    p_job EMPLOYEES.JOB_ID%TYPE,
-    p_sal EMPLOYEES.SALARY%TYPE
-  ) IS
-  BEGIN
-    INSERT INTO EMPLOYEES (EMPLOYEE_ID, FIRST_NAME, EMAIL, HIRE_DATE, JOB_ID, SALARY)
-    VALUES (p_id, p_name, p_email, SYSDATE, p_job, p_sal);
-  END add_emp;
-
-  PROCEDURE upd_sal(p_id EMPLOYEES.EMPLOYEE_ID%TYPE, p_sal EMPLOYEES.SALARY%TYPE) IS
-  BEGIN
-    UPDATE EMPLOYEES SET SALARY = p_sal WHERE EMPLOYEE_ID = p_id;
-  END upd_sal;
-
-  PROCEDURE del_emp(p_id EMPLOYEES.EMPLOYEE_ID%TYPE) IS
-  BEGIN
-    DELETE FROM EMPLOYEES WHERE EMPLOYEE_ID = p_id;
-  END del_emp;
-
-  FUNCTION get_emp_name(p_id EMPLOYEES.EMPLOYEE_ID%TYPE) RETURN VARCHAR2 IS
-    v_name EMPLOYEES.FIRST_NAME%TYPE;
-  BEGIN
-    SELECT FIRST_NAME INTO v_name FROM EMPLOYEES WHERE EMPLOYEE_ID = p_id;
-    RETURN v_name;
-  END get_emp_name;
-END PKG_EMP_OPS;
+CREATE OR REPLACE PACKAGE emp_package
+AS
+    PROCEDURE insert_emp(
+        p_id NUMBER,
+        p_fname VARCHAR2,
+        p_lname VARCHAR2,
+        p_job VARCHAR2,
+        p_manager NUMBER,
+        p_dept NUMBER,
+        p_sal NUMBER
+    );
+    PROCEDURE update_emp(
+        p_id NUMBER,
+        p_fname VARCHAR2,
+        p_lname VARCHAR2,
+        p_job VARCHAR2,
+        p_sal NUMBER
+    );
+    PROCEDURE delete_emp(
+        p_id NUMBER
+    );
+    PROCEDURE retrieve_emp(
+        p_id NUMBER
+    );
+END emp_package;
 /
+Output:-
+Package created.
+
+package body
+CREATE OR REPLACE PACKAGE BODY emp_package
+AS
+-- INSERT PROCEDURE
+PROCEDURE insert_emp(
+    p_id NUMBER,
+    p_fname VARCHAR2,
+    p_lname VARCHAR2,
+    p_job VARCHAR2,
+    p_manager NUMBER,
+    p_dept NUMBER,
+    p_sal NUMBER
+)
+IS
+BEGIN
+    INSERT INTO employees
+    VALUES(p_id, p_fname, p_lname, p_job,
+           p_manager, p_dept, p_sal);
+    DBMS_OUTPUT.PUT_LINE('Record Inserted');
+END insert_emp;
+
+
+-- UPDATE PROCEDURE
+PROCEDURE update_emp(
+    p_id NUMBER,
+    p_fname VARCHAR2,
+    p_lname VARCHAR2,
+    p_job VARCHAR2,
+    p_sal NUMBER
+)
+IS
+BEGIN
+    UPDATE employees
+    SET first_name = p_fname,
+        last_name = p_lname,
+        job = p_job,
+        salary = p_sal
+    WHERE employee_id = p_id;
+    DBMS_OUTPUT.PUT_LINE('Record Updated');
+
+END update_emp;
+
+
+-- DELETE PROCEDURE
+PROCEDURE delete_emp(
+    p_id NUMBER
+)
+IS
+BEGIN
+    DELETE FROM employees
+    WHERE employee_id = p_id;
+    DBMS_OUTPUT.PUT_LINE('Record Deleted');
+END delete_emp;
+
+
+-- RETRIEVE PROCEDURE
+PROCEDURE retrieve_emp(
+    p_id NUMBER
+)
+IS
+    v_fname employees.first_name%TYPE;
+    v_lname employees.last_name%TYPE;
+    v_job employees.job%TYPE;
+    v_sal employees.salary%TYPE;
+BEGIN
+    SELECT first_name, last_name, job, salary
+    INTO v_fname, v_lname, v_job, v_sal
+    FROM employees
+    WHERE employee_id = p_id;
+    DBMS_OUTPUT.PUT_LINE('First Name: ' || v_fname);
+    DBMS_OUTPUT.PUT_LINE('Last Name: ' || v_lname);
+    DBMS_OUTPUT.PUT_LINE('Job: ' || v_job);
+    DBMS_OUTPUT.PUT_LINE('Salary: ' || v_sal);
+EXCEPTION
+
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Employee Not Found');
+END retrieve_emp;
+END emp_package;
+/
+Output:-
+Package body created.
+
+Type
+SET SERVEROUTPUT ON;
+
+EXEC emp_package.insert_emp(
+    9001, 'RAVI', 'KUMAR',
+    'CLERK', 7839, 10, 25000
+);
+ Output: - Record Inserted
+PL/SQL procedure successfully completed.
+
+EXEC emp_package.update_emp(
+    9001, 'RAMESH', 'KUMAR',
+    'MANAGER', 30000
+);
+Output: - Record Updated
+PL/SQL procedure successfully completed.
+
+EXEC emp_package.retrieve_emp(9001);
+Output:- First Name: RAMESH
+Last Name: KUMAR
+Job: MANAGER
+Salary: 30000
+
+PL/SQL procedure successfully completed.
+
+EXEC emp_package.delete_emp(9001);
+Output:-
+Record Deleted
+PL/SQL procedure successfully completed.
