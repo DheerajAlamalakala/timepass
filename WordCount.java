@@ -37,3 +37,56 @@ class WordCount {
         fin.close();
     }
 }
+
+
+// type B
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.Scanner;
+
+public class WordCount {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String fileName = sc.nextLine();
+        sc.close();
+
+        int chars = 0;
+        int words = 0;
+        int lines = 0;
+        boolean inWord = false;
+        int lastChar = -1;
+        int ch;
+
+        try (FileInputStream fis = new FileInputStream(fileName)) {
+            while ((ch = fis.read()) != -1) {
+                if (ch != '\r') {
+                    chars++;
+                }
+
+                if (ch == '\n') {
+                    lines++;
+                }
+
+                if (Character.isWhitespace(ch)) {
+                    inWord = false;
+                } else if (!inWord) {
+                    inWord = true;
+                    words++;
+                }
+
+                lastChar = ch;
+            }
+
+            if (chars > 0 && lastChar != '\n') {
+                lines++;
+            }
+
+            System.out.println("The number of characters is " + chars);
+            System.out.println("The number of words is " + words);
+            System.out.println("The number of lines is " + lines);
+
+        } catch (IOException e) {
+            System.out.println("Error reading file: " + e.getMessage());
+        }
+    }
+}
